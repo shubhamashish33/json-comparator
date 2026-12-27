@@ -39,7 +39,7 @@
       }
     },
     {
-      "src": "/(json-compare|compare-json-arrays-by-id|json-redactor|json-formatter|help|compare)/?$",
+      "src": "/(json-compare|compare-json-arrays-by-id|json-redactor|json-formatter|about|help|compare)/?$",
       "dest": "/$1/index.html"
     },
     {

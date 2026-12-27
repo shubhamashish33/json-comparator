@@ -8,13 +8,11 @@ import { performance } from "node:perf_hooks";
 import { Worker } from "node:worker_threads";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dataURL = source => "data:text/javascript;base64," + Buffer.from(source).toString("base64");
-const utilsURL = dataURL(await fs.readFile(path.join(root, "src/jsonUtils.js"), "utf8"));
-const source = (await fs.readFile(path.join(root, "src/jsonWorker.js"), "utf8")).replace('"./jsonUtils"', JSON.stringify(utilsURL));
+const workerURL = new URL("../src/jsonWorker.js", import.meta.url).href;
 const worker = new Worker(`
   const { parentPort } = require("node:worker_threads");
   globalThis.postMessage = message => parentPort.postMessage(message);
-  import(${JSON.stringify(dataURL(source))}).then(() => {
+  import(${JSON.stringify(workerURL)}).then(() => {
     parentPort.on("message", data => globalThis.onmessage({data}));
     parentPort.postMessage({type:"ready"});
   }).catch(error => { throw error; });

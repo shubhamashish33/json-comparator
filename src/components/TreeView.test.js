@@ -21,18 +21,22 @@ test("arrows navigate visible nodes, expand and collapse, and expose one tab sto
   root.focus();
   fireEvent.keyDown(root, { key: "ArrowRight" });
   const profile = screen.getByRole("treeitem", { name: "profile: object" });
-  expect(document.activeElement).toBe(profile);
+  expect(profile.matches(":focus")).toBe(true);
+  expect(profile.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("treeitem", { name: "profile.name: string" })).toBeNull();
+  fireEvent.keyDown(profile, { key: "ArrowRight" });
+  expect(profile.getAttribute("aria-expanded")).toBe("true");
   fireEvent.keyDown(profile, { key: "ArrowRight" });
   const name = screen.getByRole("treeitem", { name: "profile.name: string" });
-  expect(document.activeElement).toBe(name);
+  expect(name.matches(":focus")).toBe(true);
   fireEvent.keyDown(name, { key: "ArrowLeft" });
-  expect(document.activeElement).toBe(profile);
+  expect(profile.matches(":focus")).toBe(true);
   fireEvent.keyDown(profile, { key: "ArrowLeft" });
   expect(screen.queryByRole("treeitem", { name: "profile.name: string" })).toBeNull();
   fireEvent.keyDown(profile, { key: "End" });
-  expect(document.activeElement).toBe(screen.getByRole("treeitem", { name: "active: boolean" }));
-  fireEvent.keyDown(document.activeElement, { key: "Home" });
-  expect(document.activeElement).toBe(root);
+  expect(screen.getByRole("treeitem", { name: "active: boolean" }).matches(":focus")).toBe(true);
+  fireEvent.keyDown(screen.getByRole("treeitem", { name: "active: boolean" }), { key: "Home" });
+  expect(root.matches(":focus")).toBe(true);
   expect(screen.getAllByRole("treeitem").filter(node => node.tabIndex === 0)).toHaveLength(1);
 });
 test("Shift+F10 opens node actions at the focused row", () => {

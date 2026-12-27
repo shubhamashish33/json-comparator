@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { Copy, Link2, Wand2 } from "lucide-react";
-import { parseJSONDetailed } from "../jsonUtils";
+import { parseJSONDetailed } from "../engine/parser";
 import { ToolbarButton } from "./WorkbenchControls";
 
-export const QueryPanel = ({ queryLanguage, setQueryLanguage, query, setQuery, transformCode, setTransformCode, runTransform, fetchUrl, setFetchUrl, fetchRemote, queryResult, copyText, copied, commitValue }) => {
+export const QueryPanel = ({ ready, queryLanguage, setQueryLanguage, query, setQuery, transformCode, setTransformCode, runTransform, fetchUrl, setFetchUrl, fetchRemote, queryResult, copyText, copied, commitValue }) => {
   const parsedResult = useMemo(() => parseJSONDetailed(queryResult), [queryResult]);
   return (
     <section className="grid gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -45,7 +45,7 @@ export const QueryPanel = ({ queryLanguage, setQueryLanguage, query, setQuery, t
                 <div className="grid gap-2 border-t border-slate-800 p-3">
                   <p className="text-[11px] leading-4 text-yellow-200/70">Runs user-authored code locally. Use JMESPath for routine queries.</p>
                   <textarea value={transformCode} onChange={(event) => setTransformCode(event.target.value)} rows={8} className="w-full rounded border border-slate-700 bg-[#080a0d] p-3 font-mono text-xs text-white outline-none focus:border-cyan-500" />
-                  <ToolbarButton onClick={runTransform}><Wand2 className="h-4 w-4" />Preview transform</ToolbarButton>
+                  <ToolbarButton onClick={runTransform} disabled={!ready}><Wand2 className="h-4 w-4" />Preview transform</ToolbarButton>
                 </div>
               </details>
               <details className="rounded-md border border-slate-800 bg-[#0b0d10]">
@@ -64,7 +64,7 @@ export const QueryPanel = ({ queryLanguage, setQueryLanguage, query, setQuery, t
                 </div>
                 <div className="flex gap-2">
                   <ToolbarButton onClick={() => copyText(queryResult, "query")} disabled={!queryResult}><Copy className="h-4 w-4" />{copied === "query" ? "Copied" : "Copy"}</ToolbarButton>
-                  <ToolbarButton onClick={() => { if (!parsedResult.error) commitValue(parsedResult.value); }} disabled={Boolean(parsedResult.error)}>Apply to document</ToolbarButton>
+                  <ToolbarButton onClick={() => { if (!parsedResult.error) commitValue(parsedResult.value); }} disabled={!ready || !queryResult || Boolean(parsedResult.error)}>Apply to document</ToolbarButton>
                 </div>
               </div>
               <pre className="h-[38rem] overflow-auto p-4 font-mono text-sm text-slate-200">{queryResult}</pre>

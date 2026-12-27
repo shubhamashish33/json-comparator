@@ -1,3 +1,5 @@
+import { formatPath } from "./engine/paths";
+
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const jsonPointerToPath = (pointer = "") => {
@@ -6,10 +8,7 @@ export const jsonPointerToPath = (pointer = "") => {
     .split("/")
     .slice(1)
     .map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"))
-    .reduce((path, part) => {
-      if (/^\d+$/.test(part)) return `${path}[${part}]`;
-      return path ? `${path}.${part}` : part;
-    }, "");
+    .reduce((path, part) => formatPath(path, part, /^\d+$/.test(part)), "");
 };
 
 export const replaceJsonMatches = (source, term, replacement, scope = "all") => {
@@ -25,13 +24,12 @@ export const replaceJsonMatches = (source, term, replacement, scope = "all") => 
   const visit = (value) => {
     if (Array.isArray(value)) return value.map(visit);
     if (value && typeof value === "object") {
-      return Object.entries(value).reduce((result, [key, child]) => {
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => {
         const nextKey = scope === "all" || scope === "key" || scope === "path"
           ? replaceText(key)
           : key;
-        result[nextKey] = visit(child);
-        return result;
-      }, {});
+        return [nextKey, visit(child)];
+      }));
     }
     if (typeof value === "string" && (scope === "all" || scope === "value")) {
       return replaceText(value);

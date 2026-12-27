@@ -1,0 +1,55 @@
+.source {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:max(410px,calc(100dvh - 220px));background:#0c1016}
+/* Monaco also renders a section. Only the two pane shells own grid tracks. */
+.source > section {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:38px minmax(0,1fr)}
+.source > section > div {min-width:0}
+.source > section[aria-label="JSON source"] > div {overflow:hidden}
+.source header,.storage summary,.source header button,.start button {
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500
+}
+.source header {background:#111820;border-bottom:1px solid #212c38;padding:0 14px;color:#cbd5e1}
+.source header > svg,.storage svg {color:#45d9ea}
+.source header button,.storage summary {color:#94a3b8;padding:6px}
+.source header button:hover,.source header button[aria-pressed=true],.storage summary:hover {color:#67e8f9}
+.storage:not([open]) {float:right;margin:3px 0 0 10px}
+.storage[open] {background:#111820;margin-bottom:10px}
+.tools > button {border-color:transparent;background:transparent;padding:6px 9px;min-height:32px}
+.tools > button:not(:disabled):hover {background:#1f2a38;color:white}
+.tools > button[title^="Format"]:enabled,.start div button:first-child {background:#45d9ea;color:#07141c}
+.start,.tree-note {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#8497ae;text-align:center;font-size:13px;height:100%;padding:16px}
+.start {position:absolute;inset:0;pointer-events:none}
+.start h2 {font-size:20px;letter-spacing:-.5px;color:#edf5fb;font-weight:600}
+.start button {pointer-events:auto;color:#67e8f9}
+.start div button {border-radius:6px;background:#1b2633;color:#e2e8f0;padding:10px 14px;margin-top:8px}
+.start button:hover {filter:brightness(1.2);text-decoration:underline}
+.source [role=tree] {background:#0c1016}
+@media(max-width:849px){
+  .storage:not([open]) {float:none;margin:0}
+  .tools > div:first-child {max-width:100%;overflow:auto}
+  .tools > div:first-child button {padding-inline:7px;flex-shrink:0}
+  .tools > button {padding-inline:6px}
+}
+.tools > button:disabled {color:#7c8da3;opacity:1}
+#workspace:has(.source) ~ button[title="Scroll to top"] {display:none}
+.source.split {grid-template-columns:minmax(0,var(--ratio)) 7px minmax(0,1fr)}
+.source header {overflow-x:auto}
+.source select,.studio select {background:#182330;border:1px solid #314158;border-radius:5px;padding:4px;color:#cbd5e1}
+.source td,.source th {padding:8px;border:1px solid #253547;text-align:left;white-space:pre}
+.divider {cursor:col-resize;touch-action:none;background:#1c2836}
+.divider:hover,.divider:focus-visible {background:#22d3ee}
+.menu-command {text-align:left;padding:8px 12px;font-size:12px;border-radius:5px}
+.menu-command:hover {background:#1e293b}
+.studio {margin:auto;width:min(680px,94vw);max-height:88dvh;color:#d3e1ee;background:#101720;border:1px solid #304259;border-radius:12px;padding:20px;font-size:13px}
+.studio::backdrop {background:#030810ac}
+.studio h2 {font-size:17px;font-weight:600;margin:8px 0 16px}
+.studio p {margin:10px 0;color:#a0b4c8}
+.studio button {padding:7px 12px;background:#1a2a38;color:#86e9fc;border-radius:5px;margin:2px}
+.studio button:hover {background:#24445a}
+.studio button:disabled {opacity:.45}
+.studio .entry {display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio textarea {display:block;width:100%;height:22vh;margin:12px 0;background:#0a1016;border:1px solid #2b3b50;padding:12px;border-radius:6px}
+@media(max-width:849px){
+  .source.split {grid-template-columns:minmax(0,1fr);grid-template-rows:400px 340px;height:auto}
+  .divider {display:none}
+}
+.source header button:disabled {opacity:.4;cursor:default}
+.source header button:enabled:hover {background:#1c2836;border-radius:5px}

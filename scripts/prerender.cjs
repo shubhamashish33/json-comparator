@@ -28,7 +28,7 @@ const template = fs.readFileSync(path.join(buildRoot, "index.html"), "utf8");
 const escape = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 for (const page of Object.values(pageMetadata)) {
   let content = null;
-  if (page.path === "/") content = React.createElement(HomePage);
+  if (page.path === "/about") content = React.createElement(HomePage);
   else if (page.path === "/help") content = React.createElement(HelpPage);
   else if (toolPages.some(item => item.path === page.path)) content = React.createElement(ToolPage, { page });
   const markup = content ? renderToString(React.createElement(StaticRouter, { location: page.path }, content)) : "";

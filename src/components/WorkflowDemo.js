@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { compareJSONValues, redactSecrets } from "../jsonUtils";
+import { compareJSONValues } from "../engine/compare";
+import { redactSecrets } from "../engine/redaction";
 import { defaultSettings } from "../workbenchConfig";
 
 const before = { orders: [{ id: "A", status: "pending" }, { id: "B", status: "paid" }], updatedAt: "10:00" };

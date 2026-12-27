@@ -8,19 +8,19 @@ test("menus navigate enabled actions and restore trigger focus", () => {
   const trigger = screen.getByRole("button", { name: "More" });
   trigger.focus();
   fireEvent.keyDown(trigger, { key: "ArrowDown" });
-  expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Format" }));
-  fireEvent.keyDown(document.activeElement, { key: "ArrowDown" });
-  expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Copy" }));
-  fireEvent.keyDown(document.activeElement, { key: "Home" });
-  expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Format" }));
-  fireEvent.click(document.activeElement);
+  expect(screen.getByRole("menuitem", { name: "Format" }).matches(":focus")).toBe(true);
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Format" }), { key: "ArrowDown" });
+  expect(screen.getByRole("menuitem", { name: "Copy" }).matches(":focus")).toBe(true);
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Copy" }), { key: "Home" });
+  expect(screen.getByRole("menuitem", { name: "Format" }).matches(":focus")).toBe(true);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Format" }));
   expect(run).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("menu")).toBeNull();
-  expect(document.activeElement).toBe(trigger);
+  expect(trigger.matches(":focus")).toBe(true);
   fireEvent.click(trigger);
-  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Format" }), { key: "Escape" });
   expect(screen.queryByRole("menu")).toBeNull();
-  expect(document.activeElement).toBe(trigger);
+  expect(trigger.matches(":focus")).toBe(true);
 });
 
 test("an all-disabled menu can still close with Escape", () => {
@@ -28,10 +28,10 @@ test("an all-disabled menu can still close with Escape", () => {
   const trigger = screen.getByRole("button", { name: "Export" });
   trigger.focus();
   fireEvent.click(trigger);
-  expect(document.activeElement).toBe(screen.getByRole("menu"));
-  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  expect(screen.getByRole("menu").matches(":focus")).toBe(true);
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   expect(screen.queryByRole("menu")).toBeNull();
-  expect(document.activeElement).toBe(trigger);
+  expect(trigger.matches(":focus")).toBe(true);
 });
 test("clicking an open menu trigger closes it without reopening", () => {
   render(<ActionMenu label="More"><button>Format</button></ActionMenu>);
