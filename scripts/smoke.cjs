@@ -161,8 +161,9 @@ async function smoke() {
   } catch (e) { await report(e.message + " " + document.body.innerText.slice(-450)); }
 }
 
-app.get("/",(_,res) => res.send(fs.readFileSync(path.join(directory,"index.html"),"utf8")
-  .replace("<head>","<head><script>("+smoke.toString()+")()</script>")));
+const html = fs.readFileSync(path.join(directory,"index.html"),"utf8")
+  .replace("<head>","<head><script>("+smoke.toString()+")()</script>");
+app.get("/",(_,res) => res.send(html));
 app.use(express.static(directory));
 const server = app.listen(0,"127.0.0.1",() => {
   const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(),"editor-smoke-"));
