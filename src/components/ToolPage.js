@@ -1,7 +1,8 @@
+import SiteHeader from "./SiteHeader";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { WorkflowDemo } from "./WorkflowDemo";
-import { parseJSONDetailed } from "../jsonUtils";
+import { parseJSONDetailed } from "../engine/parser";
 import { toolPages } from "../pageMetadata";
 
 export function FormatExample() {
@@ -17,8 +18,8 @@ export function FormatExample() {
 }
 
 export function ToolPage({ page }) {
-  return <div className="min-h-screen bg-[#0b0d10] text-slate-200">
-    <header className="border-b border-slate-800"><nav aria-label="Main navigation" className="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-4 py-5 text-sm"><Link to="/" className="mr-auto font-semibold text-white">JSONEditor</Link><Link to="/help">Help</Link><Link to={page.target} className="rounded border border-cyan-700 px-3 py-2 text-cyan-200">Open workspace</Link></nav></header>
+  return <div className="public-site guide-page">
+    <SiteHeader target={page.target}/>
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-12">
       <section className="max-w-3xl"><p className="text-xs uppercase tracking-widest text-cyan-400">Local JSON tools</p><h1 className="mt-3 text-3xl font-semibold leading-tight text-white sm:text-4xl">{page.heading}</h1><p className="mt-4 leading-7 text-slate-400">{page.description}</p></section>
       <div className="grid min-w-0 gap-8 lg:grid-cols-[0.8fr_1.2fr]"><section><h2 className="text-xl font-medium text-white">How to use it</h2><ol className="mt-4 list-decimal space-y-4 pl-5 text-sm leading-6 text-slate-300">{page.steps.map(step => <li key={step}>{step}</li>)}</ol><p className="mt-6 text-sm leading-7 text-slate-400">{page.detail}</p><Link to={page.target} className="mt-6 inline-block rounded bg-cyan-400 px-4 py-2 text-sm font-medium text-slate-950">Open full {page.mode === "redact" ? "sanitizer" : page.mode === "format" ? "editor" : "comparison"}</Link></section>{page.mode === "format" ? <FormatExample /> : <WorkflowDemo initialMode={page.mode} />}</div>

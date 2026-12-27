@@ -18,7 +18,7 @@ test.each(toolPages)("$path has unique metadata, useful content and a workspace 
   document.head.innerHTML = '<meta name="description" content=""><link rel="canonical" href="">';
   render(<MemoryRouter initialEntries={[page.path]}><PageMetadata /><ToolPage page={page} /></MemoryRouter>);
   expect(document.title).toBe(page.title);
-  expect(document.querySelector('link[rel="canonical"]').href).toBe(SITE_URL + page.path);
+  expect(document.head.innerHTML).toContain('rel="canonical" href="' + SITE_URL + page.path + '"');
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(page.heading);
   expect(screen.getByRole("link", { name: "Open workspace" }).getAttribute("href")).toBe(page.target);
 });

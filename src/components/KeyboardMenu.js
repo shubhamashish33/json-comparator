@@ -2,18 +2,19 @@ import React, { useEffect, useRef, useState } from "react";
 
 export function KeyboardMenu({ children, onClose, className = "", style, label = "Node actions", triggerRef }) {
   const ref = useRef(null);
+  const enabled = () => Array.from(ref.current.querySelectorAll("button:not(:disabled)")).filter(el => window.getComputedStyle(el).display !== "none");
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
     const previous = document.activeElement;
-    (ref.current?.querySelector('button:not(:disabled)') || ref.current)?.focus();
+    (enabled()[0] || ref.current)?.focus();
     const outside = event => { if (!ref.current?.contains(event.target) && !triggerRef?.current?.contains(event.target)) closeRef.current(); };
     document.addEventListener("mousedown", outside);
     return () => { document.removeEventListener("mousedown", outside); if (previous?.isConnected) previous.focus(); };
   }, [triggerRef]);
   return <div ref={ref} role="menu" tabIndex={-1} aria-label={label} className={className} style={style} onClick={event => { event.stopPropagation(); if (event.target.closest('button:not(:disabled)')) onClose(); }} onKeyDown={event => {
     event.stopPropagation();
-    const buttons = Array.from(ref.current.querySelectorAll('button:not(:disabled)'));
+    const buttons = enabled();
     const current = buttons.indexOf(document.activeElement);
     if (event.key === "Escape") { event.preventDefault(); onClose(); }
     else if (event.key === "Tab") onClose();

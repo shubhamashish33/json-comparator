@@ -1,13 +1,9 @@
-import {
-  applyDiffToLeft,
-  compareJSONValues,
-  getPathParents,
-  parseJSONDetailed,
-  redactSecrets,
-  repairJSONish,
-  toJsonPatch,
-  validateAgainstSchema,
-} from "./jsonUtils";
+import { applyDiffToLeft, toJsonPatch } from "./engine/patch";
+import { compareJSONValues } from "./engine/compare";
+import { parentPathOf } from "./engine/paths";
+import { parseJSONDetailed, repairJSONish } from "./engine/parser";
+import { redactSecrets } from "./engine/redaction";
+import { compileSchema, validateDocument } from "./engine/schema";
 
 test("reports JSON parse line and column", () => {
   const result = parseJSONDetailed('{\n  "name": "JSONEditor",\n}');
@@ -90,12 +86,11 @@ describe("repair preserves string data (#10)", () => {
 });
 
 test("returns path parents without ad hoc bracket cleanup", () => {
-  expect(getPathParents("users[1].profile.email")).toEqual([
-    "users",
-    "users[1]",
-    "users[1].profile",
-    "users[1].profile.email",
-  ]);
+  let path = "users[1].profile.email";
+  for (const expected of ["users[1].profile", "users[1]", "users", ""]) {
+    path = parentPathOf(path);
+    expect(path).toBe(expected);
+  }
 });
 
 test("redacts nested secrets by normalized key without mutating the source", () => {
@@ -455,24 +450,28 @@ test("keeps array-removal grouping structural when property names contain bracke
   expect(differences[1]).not.toHaveProperty("arrayRemoval");
 });
 
-test("validates a useful subset of JSON Schema", () => {
-  const errors = validateAgainstSchema(
-    { id: 123, tags: ["ok", 12] },
-    {
-      type: "object",
-      required: ["name"],
-      properties: {
-        id: { type: "string" },
-        tags: { type: "array", items: { type: "string" } },
-      },
-    }
-  );
-
-  expect(errors).toEqual([
-    { path: "name", message: "Required property is missing" },
-    { path: "id", message: "Expected string, received number" },
-    { path: "tags[1]", message: "Expected string, received number" },
+test("workspace schema validation returns all errors with document pointers", () => {
+  const schema = compileSchema(JSON.stringify({
+    type: "object", required: ["name"],
+    properties: { id: { type: "string" }, tags: { type: "array", items: { type: "string" } } }
+  }));
+  const value = { id: 123, tags: ["ok", 12] };
+  const sourceText = JSON.stringify(value);
+  const { schemaErrors } = validateDocument(schema, {value,sourceText}, sourceText);
+  expect(schemaErrors).toMatchObject([
+    { instancePath: "", params: {missingProperty:"name"} },
+    { instancePath: "/id", keyword:"type" },
+    { instancePath: "/tags/1", keyword:"type" }
   ]);
+});
+
+test("validation distinguishes null, missing input, pending edits and invalid schemas", () => {
+  const parsed = {value:null, sourceText:"null"};
+  const schema = compileSchema('{"type":"object"}');
+  expect(validateDocument(schema,parsed,"null").schemaErrors).toHaveLength(1);
+  for (const text of ["", "{}"]) expect(validateDocument(schema,parsed,text).schemaInputError).toBeTruthy();
+  expect(compileSchema("{").error).toBeTruthy();
+  expect(compileSchema("").error).toBeTruthy();
 });
 
 describe("data fidelity safeguards", () => {
@@ -483,7 +482,7 @@ describe("data fidelity safeguards", () => {
     expect(result.error.position).toBeGreaterThan(0);
   });
   test("accepts quoted IDs, repeated keys in different objects, and key-like strings", () => {
-    const source = '{"id":"9007199254740993","children":[{"id":1},{"id":2}],"text":"\\\"id\\\":1","safe":9007199254740991}';
+    const source = JSON.stringify({id:"9007199254740993", children:[{id:1},{id:2}], text:'"id":1', safe:9007199254740991});
     expect(parseJSONDetailed(source)).toEqual({ value: JSON.parse(source), error: null });
   });
 });

@@ -1,6 +1,6 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Braces, CheckCircle2, FilePlus2, FileSearch, Github, GitCompare, Keyboard, ListTree, ShieldCheck, Table2, Wand2 } from "lucide-react";
+import SiteHeader from "./components/SiteHeader";
+import { CheckCircle2, FilePlus2, FileSearch, GitCompare, Keyboard, ListTree, ShieldCheck, Table2, Wand2 } from "lucide-react";
 
 const HelpSection = ({ icon: Icon, title, children }) => (
   <section className="rounded-lg border border-slate-800 bg-[#101419] p-5">
@@ -19,42 +19,16 @@ const CodeBlock = ({ children }) => (
 );
 
 const HelpPage = () => {
-  const navigate = useNavigate();
+
 
   return (
-    <div className="min-h-screen bg-[#0b0d10] font-sans text-slate-200 selection:bg-cyan-500/20">
-      <header className="sticky top-0 z-50 border-b border-slate-800 bg-[#0b0d10]/95">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <button onClick={() => navigate("/compare")} className="flex items-center gap-2 text-left">
-            <Braces className="h-5 w-5 text-cyan-400" />
-            <span className="text-sm font-semibold uppercase text-slate-100">JSONEditor Help</span>
-          </button>
-          <div className="flex gap-2">
-            <a
-              href="https://github.com/shubhamashish33/json-comparator"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-900"
-              aria-label="View JSONEditor source on GitHub"
-            >
-              <Github className="h-4 w-4" />
-              <span className="hidden sm:inline">GitHub</span>
-            </a>
-            <button onClick={() => navigate("/")} className="inline-flex items-center gap-2 border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-900">
-              <ArrowLeft className="h-4 w-4" />
-              Home
-            </button>
-            <button onClick={() => navigate("/compare")} className="inline-flex items-center gap-2 border border-cyan-500 bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400">
-              Open workspace
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="public-site guide-page">
+      <SiteHeader/>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <section className="mb-6 border border-slate-800 bg-[#101419] p-5">
-          <div className="mb-2 text-xs uppercase text-cyan-300">Quick guide</div>
-          <h1 className="text-3xl font-semibold text-white">Use JSONEditor without guessing.</h1>
+          <div className="mb-2 text-xs uppercase text-cyan-300">JSONEditor / Help</div>
+          <h1 className="text-3xl font-semibold text-white">Workspace guide</h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">
             Paste, validate, explore, compare, query, and sanitize JSON without sending document contents to a server.
           </p>
@@ -148,9 +122,9 @@ return value;`}</CodeBlock>
             </ul>
           </HelpSection>
 
-          <HelpSection icon={Wand2} title="Repair, Format, Compact">
+          <HelpSection icon={Wand2} title="Repair, Format, Minify">
             <p>Repair handles common JSON-ish input such as comments, trailing commas, unquoted keys, and single-quoted strings.</p>
-            <p>Format expands valid JSON with indentation. Compact removes whitespace for smaller exports.</p>
+            <p>Format expands valid JSON with indentation. Minify removes whitespace for smaller exports.</p>
             <p className="text-slate-500">For invalid JSON, check the parse error location before comparing or validating.</p>
           </HelpSection>
         </div>

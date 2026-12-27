@@ -6,7 +6,8 @@ export const toolPages = [
   { path: "/json-formatter", title: "JSON Formatter & Validator — Format JSON in Your Browser", heading: "Format JSON without changing your workspace", description: "Format and validate JSON locally with readable errors and safeguards for duplicate keys and unsafe numeric IDs.", mode: "format", target: "/compare", steps: ["Paste JSON into the example formatter below, or open the full editor.", "Format to validate syntax and produce readable indentation.", "Fix any reported duplicate keys or unsafe numeric IDs before processing the data."], detail: "This formatter does not save your example in browser storage. Large IDs should be represented as strings when exact numeric preservation is required. The full editor also provides tree exploration, schema validation, and comparison." },
 ];
 export const pageMetadata = Object.fromEntries([
-  { path: "/", title: "JSONEditor — Compare API Responses & Sanitize JSON", description: "Compare JSON by record ID, ignore noisy fields, edit API payloads, and redact sensitive values with local document processing." },
+  { path: "/", title: "JSONEditor — Edit, Format & Inspect JSON", description: "Edit JSON alongside a live tree, validate, format, compare and query documents in your browser." },
+  { path: "/about", title: "JSONEditor — Compare API Responses & Sanitize JSON", description: "Compare JSON by record ID, ignore noisy fields, edit API payloads, and redact sensitive values with local document processing." },
   { path: "/compare", title: "JSON Workspace — Edit, Compare, Query & Sanitize", description: "Edit and compare JSON in code, tree, and table views. Customize comparison rules, save presets, and control browser storage." },
   { path: "/help", title: "JSONEditor Help — Comparison, Privacy & Keyboard Controls", description: "Learn JSON comparison, array matching, query tools, secret redaction, browser storage controls, and keyboard navigation." },
   ...toolPages,

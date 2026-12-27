@@ -48,7 +48,7 @@ and comparison require no backend or credentials.
 - `src/workbenchOperations.js`: immutable document edits, tree/table helpers,
   downloads, and storage helpers.
 - `src/workbenchUtils.js`: document creation, replacement, and display utilities.
-- `src/jsonUtils.js`: parsing, repair, comparison, paths, redaction, and exports.
+- `src/engine/`: parsing, repair, comparison, paths, redaction, and exports.
 - `src/jsonUtils.test.js`: utility regression tests.
 - `src/jsonWorker.js`: background parsing, indexing, search, and comparison.
 - `src/HelpPage.js`: user-facing workflow documentation.

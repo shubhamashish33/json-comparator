@@ -1,0 +1,10 @@
+{
+  "entry": [
+    "src/index.js",
+    "src/JSONCompare.js",
+    "src/jsonWorker.js",
+    "src/setupTests.js",
+    "src/**/*.test.js"
+  ],
+  "project": ["src/**/*.{js,css}", "scripts/*.{cjs,mjs}"]
+}

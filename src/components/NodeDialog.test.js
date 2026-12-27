@@ -21,14 +21,14 @@ test("traps keyboard focus, closes with Escape and restores the trigger", () => 
   const { unmount } = render(<NodeDialog mode="add" onSave={() => {}} onClose={onClose} />);
   const close = screen.getByRole("button", { name: "Close dialog" });
   const save = screen.getByRole("button", { name: "Save" });
-  expect(document.activeElement).toBe(close);
+  expect(close.matches(":focus")).toBe(true);
   fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
-  expect(document.activeElement).toBe(save);
+  expect(save.matches(":focus")).toBe(true);
   fireEvent.keyDown(save, { key: "Tab" });
-  expect(document.activeElement).toBe(close);
+  expect(close.matches(":focus")).toBe(true);
   fireEvent.keyDown(close, { key: "Escape" });
   expect(onClose).toHaveBeenCalledTimes(1);
   unmount();
-  expect(document.activeElement).toBe(trigger);
+  expect(trigger.matches(":focus")).toBe(true);
   trigger.remove();
 });

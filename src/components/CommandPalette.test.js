@@ -19,7 +19,7 @@ test("supports keyboard selection without running disabled commands", () => {
   const close = jest.fn();
   render(<CommandPalette items={items} onClose={close} />);
   const input = screen.getByRole("combobox");
-  expect(document.activeElement).toBe(input);
+  expect(input.matches(":focus")).toBe(true);
   fireEvent.keyDown(input, { key: "ArrowDown" });
   fireEvent.keyDown(input, { key: "Enter" });
   expect(items[1].run).not.toHaveBeenCalled();
@@ -37,12 +37,12 @@ test("traps Tab, closes on Escape, and restores trigger focus", () => {
   const { unmount } = render(<CommandPalette items={items} onClose={close} />);
   const input = screen.getByRole("combobox");
   fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close search" }));
-  fireEvent.keyDown(document.activeElement, { key: "Tab" });
-  expect(document.activeElement).toBe(input);
+  expect(screen.getByRole("button", { name: "Close search" }).matches(":focus")).toBe(true);
+  fireEvent.keyDown(screen.getByRole("button", { name: "Close search" }), { key: "Tab" });
+  expect(input.matches(":focus")).toBe(true);
   fireEvent.keyDown(input, { key: "Escape" });
   expect(close).toHaveBeenCalledTimes(1);
   unmount();
-  expect(document.activeElement).toBe(trigger);
+  expect(trigger.matches(":focus")).toBe(true);
   trigger.remove();
 });

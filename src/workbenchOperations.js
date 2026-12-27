@@ -1,4 +1,5 @@
-import { getValueAtPath, parseJSONDetailed } from "./jsonUtils";
+import { getValueAtPath, parentPathOf, keyOfPath } from "./engine/paths";
+import { parseJSONDetailed } from "./engine/parser";
 import { TABLE_ROW_LIMIT, TABLE_COLUMN_SAMPLE, STORAGE_TEXT_LIMIT } from "./workbenchConfig";
 
 export const stringify = (value, spacing = 2) => {
@@ -11,38 +12,19 @@ export const stringify = (value, spacing = 2) => {
 
 export const clone = (value) => JSON.parse(JSON.stringify(value));
 
-export const parsePath = (path) => {
-  if (!path) return [];
-  return path.match(/[^.[\]]+/g) || [];
-};
-
-export const formatPath = (base, key, parentIsArray = false) => {
-  if (!base) return parentIsArray ? `[${key}]` : String(key);
-  return parentIsArray ? `${base}[${key}]` : `${base}.${key}`;
-};
-
-export const parentPathOf = (path) => {
-  const parts = parsePath(path);
-  parts.pop();
-  return parts.reduce((current, part, index) => {
-    const isIndex = /^\d+$/.test(part);
-    if (index === 0) return isIndex ? `[${part}]` : part;
-    return isIndex ? `${current}[${part}]` : `${current}.${part}`;
-  }, "");
-};
-
-export const keyOfPath = (path) => parsePath(path).at(-1) || "";
+function writeKey(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+}
 
 export const setAtPath = (source, path, nextValue, nextKey) => {
   if (!path) return nextValue;
   const next = clone(source);
-  const parts = parsePath(path);
-  const last = parts.pop();
-  const parent = parts.reduce((cursor, part) => cursor?.[part], next);
-  if (!parent || last === undefined) return next;
+  const last = keyOfPath(path);
+  const parent = getValueAtPath(next, parentPathOf(path));
+  if (!parent || typeof parent !== "object" || !Object.hasOwn(parent, last)) return next;
   if (nextKey && !Array.isArray(parent) && nextKey !== last) {
     delete parent[last];
-    parent[nextKey] = nextValue;
+    writeKey(parent, nextKey, nextValue);
   } else {
     parent[last] = nextValue;
   }
@@ -53,17 +35,16 @@ export const addAtPath = (source, parentPath, key, value) => {
   const next = clone(source);
   const target = parentPath ? getValueAtPath(next, parentPath) : next;
   if (Array.isArray(target)) target.push(value);
-  else if (target && typeof target === "object") target[key || `key_${Object.keys(target).length + 1}`] = value;
+  else if (target && typeof target === "object") writeKey(target, key || `key_${Object.keys(target).length + 1}`, value);
   return next;
 };
 
 export const removeAtPath = (source, path) => {
   if (!path) return source;
   const next = clone(source);
-  const parts = parsePath(path);
-  const last = parts.pop();
-  const parent = parts.reduce((cursor, part) => cursor?.[part], next);
-  if (!parent || last === undefined) return next;
+  const last = keyOfPath(path);
+  const parent = getValueAtPath(next, parentPathOf(path));
+  if (!parent || typeof parent !== "object" || !Object.hasOwn(parent, last)) return next;
   if (Array.isArray(parent)) parent.splice(Number(last), 1);
   else delete parent[last];
   return next;
@@ -79,10 +60,9 @@ const emptyValueFor = (value) => {
 export const clearValuesAtPaths = (source, paths) => {
   const next = clone(source);
   [...paths].filter(Boolean).forEach((path) => {
-    const parts = parsePath(path);
-    const last = parts.pop();
-    const parent = parts.reduce((cursor, part) => cursor?.[part], next);
-    if (!parent || last === undefined || !(last in parent)) return;
+    const last = keyOfPath(path);
+    const parent = getValueAtPath(next, parentPathOf(path));
+    if (!parent || typeof parent !== "object" || !Object.hasOwn(parent, last)) return;
     parent[last] = emptyValueFor(parent[last]);
   });
   return next;
@@ -100,10 +80,7 @@ export const duplicateAtPath = (source, path) => {
 export const sortKeysDeep = (value) => {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
   if (value && typeof value === "object") {
-    return Object.keys(value).sort().reduce((acc, key) => {
-      acc[key] = sortKeysDeep(value[key]);
-      return acc;
-    }, {});
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeysDeep(value[key])]));
   }
   return value;
 };
@@ -150,37 +127,6 @@ export const collectTreeEntries = (value, visibleCount, forcedKey) => {
   }
   if (forcedEntry && !entries.some(([key]) => key === forcedKey)) entries.push(forcedEntry);
   return { entries, childCount };
-};
-
-export const buildFallbackIndex = (value, limit = 5000) => {
-  if (value === null || value === undefined) return { rows: [], visited: 0, truncated: false };
-  const rows = [];
-  const stack = [{ node: value, path: "" }];
-  let visited = 0;
-
-  while (stack.length) {
-    const { node, path } = stack.pop();
-    visited += 1;
-    if (rows.length < limit) {
-      rows.push({
-        path: path || "root",
-        type: valueType(node),
-        value: node && typeof node === "object" ? stringify(node, 0) : node,
-      });
-    }
-
-    if (node && typeof node === "object") {
-      const entries = Array.isArray(node)
-        ? Array.from({ length: node.length }, (_, index) => [index, node[index]])
-        : Object.keys(node).map((key) => [key, node[key]]);
-      for (let index = entries.length - 1; index >= 0; index -= 1) {
-        const [key, child] = entries[index];
-        stack.push({ node: child, path: formatPath(path, key, Array.isArray(node)) });
-      }
-    }
-  }
-
-  return { rows, visited, truncated: rows.length >= limit && visited > rows.length };
 };
 
 export const collectTable = (value) => {

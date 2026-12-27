@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { TREE_PAGE_SIZE } from "../workbenchConfig";
-import { collectTreeEntries, parsePath, formatPath, stringify, valueType } from "../workbenchOperations";
+import { parsePath, formatPath } from "../engine/paths";
+import { collectTreeEntries, stringify, valueType } from "../workbenchOperations";
 
 const TreeNode = ({
   nodeKey,
   value,
   path,
   level,
+  expanded,
   selectedPath,
+  revealPath,
   selectedPaths,
   matches,
   onSelect,
@@ -16,15 +19,15 @@ const TreeNode = ({
   activePath,
   onFocusPath,
 }) => {
-  const [open, setOpen] = useState(level < 2);
+  const [open, setOpen] = useState(level === 0 || expanded);
   const [visibleCount, setVisibleCount] = useState(TREE_PAGE_SIZE);
   const isContainer = value && typeof value === "object";
   const isArray = Array.isArray(value);
   const selected = selectedPath === path || selectedPaths.has(path);
   const matched = matches.has(path);
   const pathParts = parsePath(path);
-  const selectedParts = parsePath(selectedPath);
-  const isSelectedAncestor = selectedPath && selectedParts.length > pathParts.length && pathParts.every((part, index) => part === selectedParts[index]);
+  const selectedParts = parsePath(revealPath);
+  const isSelectedAncestor = revealPath && selectedParts.length > pathParts.length && pathParts.every((part, index) => part === selectedParts[index]);
   const forcedKey = isSelectedAncestor ? selectedParts[pathParts.length] : null;
   // Selection changes should not rescan every key in each visible container.
   const { entries, childCount } = useMemo(
@@ -104,7 +107,8 @@ const TreeNode = ({
           value={child}
           path={formatPath(path, key, isArray)}
           level={level + 1}
-          selectedPath={selectedPath}
+          expanded={expanded}
+          revealPath={revealPath} selectedPath={selectedPath}
           selectedPaths={selectedPaths}
           matches={matches}
           onSelect={onSelect}
@@ -130,21 +134,21 @@ const TreeNode = ({
   );
 };
 
-export const TreeView = ({ value, selectedPath, selectedPaths, matches, onSelect, onContextMenu }) => {
+export const TreeView = ({ expanded = false, value, selectedPath, revealPath = selectedPath, selectedPaths, matches, onSelect, onContextMenu }) => {
   const treeRef = useRef(null);
   const [activePath, setActivePath] = useState("");
   useEffect(() => {
     if (!Array.from(treeRef.current?.querySelectorAll("[data-path]") || []).some(node => node.dataset.path === activePath)) setActivePath("");
   }, [value, activePath]);
   useEffect(() => {
-    if (!selectedPath) return;
+    if (!revealPath) return;
     const timer = window.setTimeout(() => {
       const nodes = treeRef.current?.querySelectorAll("[data-path]");
-      const target = nodes ? Array.from(nodes).find((node) => node.dataset.path === selectedPath) : null;
+      const target = nodes ? Array.from(nodes).find((node) => node.dataset.path === revealPath) : null;
       target?.scrollIntoView?.({ block: "center" });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [selectedPath]);
+  }, [revealPath]);
 
   if (value === null || value === undefined) return <div className="p-8 text-center text-sm text-slate-500">Paste or load JSON to start.</div>;
   return (
@@ -154,7 +158,8 @@ export const TreeView = ({ value, selectedPath, selectedPaths, matches, onSelect
         value={value}
         path=""
         level={0}
-        selectedPath={selectedPath}
+        expanded={expanded}
+        revealPath={revealPath} selectedPath={selectedPath}
         selectedPaths={selectedPaths}
         matches={matches}
         onSelect={onSelect}
