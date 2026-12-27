@@ -1,4 +1,4 @@
-.source {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:max(410px,calc(100dvh - 220px));background:#0c1016}
+.source {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:max(410px,calc(100vh - 220px));height:max(410px,calc(100dvh - 220px));background:#0c1016}
 /* Monaco also renders a section. Only the two pane shells own grid tracks. */
 .source > section {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:38px minmax(0,1fr)}
 .source > section > div {min-width:0}
@@ -38,7 +38,7 @@
 .divider:hover,.divider:focus-visible {background:#22d3ee}
 .menu-command {text-align:left;padding:8px 12px;font-size:12px;border-radius:5px}
 .menu-command:hover {background:#1e293b}
-.studio {margin:auto;width:min(680px,94vw);max-height:88dvh;color:#d3e1ee;background:#101720;border:1px solid #304259;border-radius:12px;padding:20px;font-size:13px}
+.studio {margin:auto;width:min(680px,94vw);max-height:88vh;max-height:88dvh;color:#d3e1ee;background:#101720;border:1px solid #304259;border-radius:12px;padding:20px;font-size:13px}
 .studio::backdrop {background:#030810ac}
 .studio h2 {font-size:17px;font-weight:600;margin:8px 0 16px}
 .studio p {margin:10px 0;color:#a0b4c8}

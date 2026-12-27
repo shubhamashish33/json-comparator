@@ -24,7 +24,7 @@ button:not(:disabled), summary { cursor: pointer; }
 :focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
 ::selection { background: #164e63; color: #ecfeff; }
 pre, code, textarea { font-family: "JetBrains Mono Variable", monospace; }
-nav { backdrop-filter: blur(16px); }
+nav { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

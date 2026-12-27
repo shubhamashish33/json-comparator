@@ -5,7 +5,7 @@
   --muted:#9daec0;
   --aqua:#64e2d6;
 }
-.workspace-shell,.public-site {min-height:100dvh;background:#0a0e14;color:#dae3ec;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.workspace-shell,.public-site {min-height:100vh;min-height:100dvh;background:#0a0e14;color:#dae3ec;font-family:Inter,"Segoe UI",system-ui,sans-serif}
 .site-header {position:sticky;top:0;z-index:50;background:rgba(13,18,26,.97);border-bottom:1px solid var(--edge)}
 .site-row,.wordmark,.sections,.sections button,.header-actions,.header-actions>*,
 .intro-actions,.intro-actions a,.eyebrow,.guide-list a {
@@ -43,7 +43,7 @@
 #workspace .tools>button[title^=Format]:enabled,.workspace-shell .start div button:first-child {background:var(--aqua);color:#08201e}
 #workspace .tools>button:disabled {color:#77889d}
 .editor-frame {border-radius:0 0 10px 10px;border:1px solid var(--edge);border-top:0}
-.workspace-shell .source {height:max(400px,calc(100dvh - 204px))}
+.workspace-shell .source {height:max(400px,calc(100vh - 204px));height:max(400px,calc(100dvh - 204px))}
 .workspace-shell .source header {background:#101620;border-color:var(--edge);padding:0 16px;gap:9px}
 .workspace-shell .source header>svg,.workspace-shell .source header button[aria-pressed=true] {color:var(--aqua)}
 .workspace-shell .source select {background:#101620;border-color:transparent;padding-left:0}
@@ -75,7 +75,7 @@
 .public-site .site-row {min-height:70px}
 .public-site .primary-link {background:var(--aqua);color:#06201e;font-weight:650;padding:10px 16px;border-radius:8px}
 .public-site .primary-link:hover {background:#9af3e7;color:#06201e}
-.overview {display:grid;grid-template-columns:1fr 1.06fr;gap:6%;align-items:center;min-height:calc(100dvh - 170px);padding-block:70px}
+.overview {display:grid;grid-template-columns:1fr 1.06fr;gap:6%;align-items:center;min-height:calc(100vh - 170px);min-height:calc(100dvh - 170px);padding-block:70px}
 .intro h1 {font-weight:650;font-size:clamp(40px,4.45vw,63px);letter-spacing:-.055em;line-height:1.09;margin:22px 0;color:#f2f7fc}
 .intro em {color:var(--aqua);font-style:normal}
 .eyebrow {color:#a4d9d6;font:12px "JetBrains Mono Variable",monospace}
@@ -109,7 +109,7 @@
   #workspace .tools>div:first-child {width:100%;justify-content:space-between}
   #workspace .tools>span {display:none}
   #workspace .tools>button {gap:4px}
-  .workspace-shell .source:not(.split) {height:max(390px,calc(100dvh - 292px))}
+  .workspace-shell .source:not(.split) {height:max(390px,calc(100vh - 292px));height:max(390px,calc(100dvh - 292px))}
   .workspace-shell .source.split {height:auto}
   .workspace-shell .source header {padding-inline:9px}
   .workspace-shell .status-line {gap:9px;font-size:10px}
@@ -143,5 +143,5 @@
   #workspace .tools {gap:2px}
   #workspace .tools>button {padding-inline:6px;min-height:36px}
   #workspace .storage summary {padding-inline:2px}
-  .workspace-shell .source:not(.split) {height:max(360px,calc(100dvh - 270px))}
+  .workspace-shell .source:not(.split) {height:max(360px,calc(100vh - 270px));height:max(360px,calc(100dvh - 270px))}
 }
